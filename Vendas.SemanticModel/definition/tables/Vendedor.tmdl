@@ -1,0 +1,25 @@
+/// Vendedores. Grão: um vendedor por linha.
+table Vendedor
+	lineageTag: 68d5adb2-cbcc-4c54-b17e-fc31c6d6fbdb
+
+	/// Nome do vendedor.
+	column Vendedor
+		dataType: string
+		isKey
+		lineageTag: a20f8da6-d037-46f7-859f-6393c9bcd0b0
+		summarizeBy: none
+		sourceColumn: Vendedor
+
+	partition Vendedor = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents(CaminhoArquivo), null, true),
+				    Planilha = Fonte{[Item="Vendas",Kind="Sheet"]}[Data],
+				    Cabecalho = Table.PromoteHeaders(Planilha, [PromoteAllScalars=true]),
+				    Selecao = Table.SelectColumns(Cabecalho, {"Vendedor"}),
+				    Distintos = Table.Distinct(Selecao, {"Vendedor"}),
+				    Tipos = Table.TransformColumnTypes(Distintos, {{"Vendedor", type text}})
+				in
+				    Tipos
+

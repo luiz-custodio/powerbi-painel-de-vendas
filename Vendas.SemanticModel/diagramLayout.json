@@ -1,0 +1,100 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 337.04124079332149,
+            "y": 106.35280964088292
+          },
+          "nodeIndex": "Vendas",
+          "nodeLineageTag": "68e82e2c-ee76-49eb-a1f6-20719a516ffa",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 624.096415949943,
+            "y": 26.253824617163218
+          },
+          "nodeIndex": "Calendário",
+          "nodeLineageTag": "5215d3f7-bbe1-4e96-8609-cb649e024067",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 322.41135492308285
+          },
+          "nodeIndex": "Cliente",
+          "nodeLineageTag": "e3ac7889-72c9-4cab-9372-10df1386fed0",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 466.88331083051548,
+            "y": 459.19834502107403
+          },
+          "nodeIndex": "Produto",
+          "nodeLineageTag": "4ffafbdf-f859-435b-b454-18bbedd981c3",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 858.096415949943,
+            "y": 168.59917251053707
+          },
+          "nodeIndex": "Tema",
+          "nodeLineageTag": "440114d2-de69-4137-9236-159e05e93cbb",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 336.92831420283767,
+            "y": -50
+          },
+          "nodeIndex": "Vendedor",
+          "nodeLineageTag": "68d5adb2-cbcc-4c54-b17e-fc31c6d6fbdb",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Todas as tabelas",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Todas as tabelas",
+  "defaultDiagram": "Todas as tabelas"
+}

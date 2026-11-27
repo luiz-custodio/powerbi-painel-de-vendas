@@ -1,0 +1,41 @@
+/// Clientes e a localização de cada um. Grão: um cliente por linha.
+table Cliente
+	lineageTag: e3ac7889-72c9-4cab-9372-10df1386fed0
+
+	/// Nome do cliente.
+	column Cliente
+		dataType: string
+		isKey
+		lineageTag: 3d519f82-a9a5-4cb9-99d7-b5e4079740c1
+		summarizeBy: none
+		sourceColumn: Cliente
+
+	/// Cidade do cliente.
+	column Cidade
+		dataType: string
+		lineageTag: d0cdb94f-046d-4877-8bc7-a55e587c463d
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: Cidade
+
+	/// Unidade da federação do cliente.
+	column UF
+		dataType: string
+		lineageTag: 71531bf4-025f-4d9a-98ba-a8cce85ff679
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: UF
+
+	partition Cliente = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents(CaminhoArquivo), null, true),
+				    Planilha = Fonte{[Item="Vendas",Kind="Sheet"]}[Data],
+				    Cabecalho = Table.PromoteHeaders(Planilha, [PromoteAllScalars=true]),
+				    Selecao = Table.SelectColumns(Cabecalho, {"Cliente", "Cidade", "UF"}),
+				    Distintos = Table.Distinct(Selecao, {"Cliente"}),
+				    Tipos = Table.TransformColumnTypes(Distintos, {{"Cliente", type text}, {"Cidade", type text}, {"UF", type text}})
+				in
+				    Tipos
+

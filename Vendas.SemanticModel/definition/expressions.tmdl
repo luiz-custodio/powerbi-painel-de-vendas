@@ -1,0 +1,6 @@
+/// Caminho completo da planilha Excel com as vendas (aba Vendas).
+expression CaminhoArquivo = "C:\Users\luiz\Documents\freela\portfolio\powerbi-painel-de-vendas\dados\vendas.xlsx" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 18fb10a1-811a-4e86-bd83-98bdaa5078e5
+
+	annotation PBI_ResultType = Text
+

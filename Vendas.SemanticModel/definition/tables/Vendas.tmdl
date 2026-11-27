@@ -1,0 +1,154 @@
+/// Itens dos pedidos de venda. Grão: uma linha por produto em cada pedido.
+table Vendas
+	lineageTag: 68e82e2c-ee76-49eb-a1f6-20719a516ffa
+
+	/// Soma do valor vendido.
+	measure Faturamento = SUM ( 'Vendas'[Valor] )
+		formatString: \R\$ #,0
+		displayFolder: Vendas
+		lineageTag: c1272c6d-0aa4-44b3-afa3-130a60d28b12
+
+	/// Soma do custo dos itens vendidos.
+	measure 'Custo Total' = SUM ( 'Vendas'[Custo] )
+		formatString: \R\$ #,0
+		displayFolder: Vendas
+		lineageTag: b5cd6fc5-774b-45b2-910f-aff8b7a8a5fc
+
+	/// Faturamento menos custo.
+	measure Margem = [Faturamento] - [Custo Total]
+		formatString: \R\$ #,0
+		displayFolder: Vendas
+		lineageTag: 00de07ba-54a9-45c2-aceb-62e083f533df
+
+	/// Margem dividida pelo faturamento.
+	measure 'Margem %' = DIVIDE ( [Margem], [Faturamento] )
+		formatString: 0.0%
+		displayFolder: Vendas
+		lineageTag: 9b3a5382-f063-49ad-a9dc-3579895848d6
+
+	/// Quantidade de pedidos distintos.
+	measure Pedidos = DISTINCTCOUNT ( 'Vendas'[Pedido] )
+		formatString: #,0
+		displayFolder: Vendas
+		lineageTag: 9d4a8319-a1a7-49a7-9b3f-c1da780ddf9a
+
+	/// Faturamento por pedido.
+	measure 'Ticket Médio' = DIVIDE ( [Faturamento], [Pedidos] )
+		formatString: \R\$ #,0
+		displayFolder: Vendas
+		lineageTag: 0c9ce662-e0a3-48fb-9c5e-5e1793478dd4
+
+	/// Soma das quantidades vendidas.
+	measure 'Itens Vendidos' = SUM ( 'Vendas'[Quantidade] )
+		formatString: #,0
+		displayFolder: Vendas
+		lineageTag: befde70f-5180-4ac8-a3cb-3235f602e740
+
+	/// Clientes com pelo menos um pedido no período.
+	measure 'Clientes Ativos' = DISTINCTCOUNT ( 'Vendas'[Cliente] )
+		formatString: #,0
+		displayFolder: Vendas
+		lineageTag: 023df4b5-841f-45e7-813a-407a6a8dbfb8
+
+	/// Faturamento do mesmo período do ano anterior, limitado ao dia equivalente à última venda registrada, para comparar períodos de mesmo tamanho.
+	measure 'Faturamento Ano Anterior' =
+			VAR UltimaVenda = CALCULATE ( MAX ( 'Vendas'[Data] ), REMOVEFILTERS () )
+			RETURN
+			    CALCULATE (
+			        [Faturamento],
+			        SAMEPERIODLASTYEAR ( 'Calendário'[Data] ),
+			        'Calendário'[Data] <= EDATE ( UltimaVenda, -12 )
+			    )
+		formatString: \R\$ #,0
+		displayFolder: Comparação
+		lineageTag: 95da0212-ea09-4ab7-81bd-16baed23039c
+
+	/// Variação do faturamento em relação ao mesmo período do ano anterior. Em branco quando falta um dos dois valores.
+	measure 'Variação %' =
+			VAR Atual = [Faturamento]
+			VAR Anterior = [Faturamento Ano Anterior]
+			RETURN
+			    IF ( NOT ISBLANK ( Atual ) && NOT ISBLANK ( Anterior ), DIVIDE ( Atual - Anterior, Anterior ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Comparação
+		lineageTag: 9fa7a505-b2e7-432e-aeb2-d48b70516229
+
+	/// Data do pedido. Chave para o Calendário.
+	column Data
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: 8b87faca-015a-4d94-9994-8f206e547249
+		summarizeBy: none
+		sourceColumn: Data
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Número do pedido.
+	column Pedido
+		dataType: string
+		isHidden
+		lineageTag: 99092d6e-3312-4629-81c3-b94610b0e39a
+		summarizeBy: none
+		sourceColumn: Pedido
+
+	/// Chave para a tabela Cliente.
+	column Cliente
+		dataType: string
+		isHidden
+		lineageTag: 866884ae-4020-4c9d-9c96-62d107320b88
+		summarizeBy: none
+		sourceColumn: Cliente
+
+	/// Chave para a tabela Vendedor.
+	column Vendedor
+		dataType: string
+		isHidden
+		lineageTag: 1bd797a1-f817-478a-8c93-910f25c2a194
+		summarizeBy: none
+		sourceColumn: Vendedor
+
+	/// Chave para a tabela Produto.
+	column Produto
+		dataType: string
+		isHidden
+		lineageTag: 0f35087a-a4a1-49d1-b573-a295c5586fe4
+		summarizeBy: none
+		sourceColumn: Produto
+
+	/// Quantidade vendida do item. Use a medida Itens Vendidos.
+	column Quantidade
+		dataType: int64
+		isHidden
+		lineageTag: 7cd1142f-b39e-47e4-8dc1-be81f9dac287
+		summarizeBy: none
+		sourceColumn: Quantidade
+
+	/// Valor vendido do item, já com desconto. Use a medida Faturamento.
+	column Valor
+		dataType: decimal
+		isHidden
+		lineageTag: fcd9b086-4c84-40d6-b6ad-4315897d36ef
+		summarizeBy: none
+		sourceColumn: Valor
+
+	/// Custo do item. Use a medida Custo Total.
+	column Custo
+		dataType: decimal
+		isHidden
+		lineageTag: 3d8a1fc5-da1e-4ba8-a995-6d993519629d
+		summarizeBy: none
+		sourceColumn: Custo
+
+	partition Vendas = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents(CaminhoArquivo), null, true),
+				    Planilha = Fonte{[Item="Vendas",Kind="Sheet"]}[Data],
+				    Cabecalho = Table.PromoteHeaders(Planilha, [PromoteAllScalars=true]),
+				    Selecao = Table.SelectColumns(Cabecalho, {"Data", "Pedido", "Cliente", "Vendedor", "Produto", "Quantidade", "Valor", "Custo"}),
+				    Tipos = Table.TransformColumnTypes(Selecao, {{"Data", type date}, {"Pedido", type text}, {"Cliente", type text}, {"Vendedor", type text}, {"Produto", type text}, {"Quantidade", Int64.Type}, {"Valor", Currency.Type}, {"Custo", Currency.Type}})
+				in
+				    Tipos
+

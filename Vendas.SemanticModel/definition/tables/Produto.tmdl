@@ -1,0 +1,32 @@
+/// Produtos vendidos e a categoria de cada um. Grão: um produto por linha.
+table Produto
+	lineageTag: 4ffafbdf-f859-435b-b454-18bbedd981c3
+
+	/// Nome do produto.
+	column Produto
+		dataType: string
+		isKey
+		lineageTag: 96d1c8e8-b4ee-41bc-adc4-e0edf2fe9774
+		summarizeBy: none
+		sourceColumn: Produto
+
+	/// Categoria do produto.
+	column Categoria
+		dataType: string
+		lineageTag: a220b040-0560-43dd-8c78-2fa1a7d93343
+		summarizeBy: none
+		sourceColumn: Categoria
+
+	partition Produto = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents(CaminhoArquivo), null, true),
+				    Planilha = Fonte{[Item="Vendas",Kind="Sheet"]}[Data],
+				    Cabecalho = Table.PromoteHeaders(Planilha, [PromoteAllScalars=true]),
+				    Selecao = Table.SelectColumns(Cabecalho, {"Produto", "Categoria"}),
+				    Distintos = Table.Distinct(Selecao, {"Produto"}),
+				    Tipos = Table.TransformColumnTypes(Distintos, {{"Produto", type text}, {"Categoria", type text}})
+				in
+				    Tipos
+

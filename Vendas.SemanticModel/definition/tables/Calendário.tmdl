@@ -1,0 +1,59 @@
+/// Tabela de datas, do primeiro ao último ano com vendas. Grão: um dia por linha.
+table Calendário
+	lineageTag: 5215d3f7-bbe1-4e96-8609-cb649e024067
+	dataCategory: Time
+
+	/// Dia.
+	column Data
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: 914502a9-9f5b-4a4e-86c7-217682208fd2
+		summarizeBy: none
+		sourceColumn: Data
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Ano do dia.
+	column Ano
+		dataType: int64
+		lineageTag: d475e409-50ce-4e24-b6f7-c948b1103992
+		summarizeBy: none
+		sourceColumn: Ano
+
+	/// Número do mês (1 a 12), usado para ordenar o nome do mês.
+	column 'Mês Número'
+		dataType: int64
+		isHidden
+		lineageTag: 18a05041-4469-4013-9de5-a30b289f68a2
+		summarizeBy: none
+		sourceColumn: Mês Número
+
+	/// Nome abreviado do mês.
+	column Mês
+		dataType: string
+		lineageTag: f83144c4-3482-44e9-873b-d60df375b5c0
+		summarizeBy: none
+		sourceColumn: Mês
+		sortByColumn: 'Mês Número'
+
+	partition Calendário = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents(CaminhoArquivo), null, true),
+				    Planilha = Fonte{[Item="Vendas",Kind="Sheet"]}[Data],
+				    Cabecalho = Table.PromoteHeaders(Planilha, [PromoteAllScalars=true]),
+				    Datas = List.Transform(Cabecalho[Data], each Date.From(_)),
+				    Inicio = #date(Date.Year(List.Min(Datas)), 1, 1),
+				    Fim = #date(Date.Year(List.Max(Datas)), 12, 31),
+				    Dias = List.Dates(Inicio, Duration.Days(Fim - Inicio) + 1, #duration(1, 0, 0, 0)),
+				    Tabela = Table.FromList(Dias, Splitter.SplitByNothing(), {"Data"}),
+				    ComAno = Table.AddColumn(Tabela, "Ano", each Date.Year([Data]), Int64.Type),
+				    ComMesNumero = Table.AddColumn(ComAno, "Mês Número", each Date.Month([Data]), Int64.Type),
+				    Nomes = {"jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"},
+				    ComMes = Table.AddColumn(ComMesNumero, "Mês", each Nomes{[Mês Número] - 1}, type text),
+				    Tipos = Table.TransformColumnTypes(ComMes, {{"Data", type date}})
+				in
+				    Tipos
+

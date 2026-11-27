@@ -1,0 +1,16 @@
+relationship Vendas_Calendario
+	fromColumn: Vendas.Data
+	toColumn: Calendário.Data
+
+relationship Vendas_Produto
+	fromColumn: Vendas.Produto
+	toColumn: Produto.Produto
+
+relationship Vendas_Vendedor
+	fromColumn: Vendas.Vendedor
+	toColumn: Vendedor.Vendedor
+
+relationship Vendas_Cliente
+	fromColumn: Vendas.Cliente
+	toColumn: Cliente.Cliente
+

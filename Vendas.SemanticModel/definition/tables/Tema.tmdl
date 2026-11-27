@@ -1,0 +1,78 @@
+/// Seletor de tema visual do relatório (Claro ou Escuro). Tabela desconectada, usada apenas pelas medidas de cor.
+table Tema
+	lineageTag: 440114d2-de69-4137-9236-159e05e93cbb
+
+	/// 1 quando o tema escuro está selecionado.
+	measure 'Modo Escuro' = IF ( SELECTEDVALUE ( 'Tema'[Opção] ) = "Escuro", 1, 0 )
+		formatString: 0
+		displayFolder: Tema
+		lineageTag: 777b85c6-63bf-4b29-94f9-4a7070fd2032
+
+	measure 'Cor Fundo' = IF ( [Modo Escuro] = 1, "#0F1720", "#F3F6FA" )
+		displayFolder: Tema
+		lineageTag: 380ba65a-6cda-47b9-83ea-9031799563b5
+
+	measure 'Cor Cabeçalho' = IF ( [Modo Escuro] = 1, "#0B2A4A", "#003E7C" )
+		displayFolder: Tema
+		lineageTag: a3d7619e-770f-4c50-a843-992ffb2f6563
+
+	measure 'Cor Cartão' = IF ( [Modo Escuro] = 1, "#18222E", "#FFFFFF" )
+		displayFolder: Tema
+		lineageTag: e3bc7a4d-32c9-4497-aa26-cf2e0b378082
+
+	measure 'Cor Texto' = IF ( [Modo Escuro] = 1, "#E6EDF5", "#1F2A37" )
+		displayFolder: Tema
+		lineageTag: c18bd295-b44f-4c12-8b53-f7ecf9562c2b
+
+	measure 'Cor Texto Suave' = IF ( [Modo Escuro] = 1, "#9AA8B8", "#5B6B7F" )
+		displayFolder: Tema
+		lineageTag: 2d0d220a-12ca-4cea-8c1e-42e340d4715c
+
+	measure 'Cor Título' = IF ( [Modo Escuro] = 1, "#BCE4FF", "#003E7C" )
+		displayFolder: Tema
+		lineageTag: 6f0f2395-d710-47ff-9126-bd1801df1c2e
+
+	measure 'Cor Destaque' = IF ( [Modo Escuro] = 1, "#6FB3E0", "#003E7C" )
+		displayFolder: Tema
+		lineageTag: d6455e55-d4e9-47ff-b3ec-ebca31754afd
+
+	measure 'Cor Queda' = IF ( [Modo Escuro] = 1, "#E0705F", "#C0392B" )
+		displayFolder: Tema
+		lineageTag: 51ae903d-035a-4763-b3a6-330aa5372d5d
+
+	measure 'Cor Cabeçalho Tabela' = IF ( [Modo Escuro] = 1, "#1F2B3A", "#EEF2F7" )
+		displayFolder: Tema
+		lineageTag: 22e4e81b-4687-468f-a303-e3c112fd933e
+
+	/// Cor do texto de variação: destaque para alta, vermelho para queda.
+	measure 'Cor Variação' =
+			VAR v = [Variação %]
+			RETURN
+			    IF ( ISBLANK ( v ), [Cor Texto], IF ( v >= 0, [Cor Destaque], [Cor Queda] ) )
+		displayFolder: Tema
+		lineageTag: 343bcdfd-6768-4ead-873a-eb738c75e667
+
+	/// Tema visual: Claro ou Escuro.
+	column Opção
+		dataType: string
+		lineageTag: 8ee6fcb9-8bae-47b0-8c69-75aaf2db86f9
+		summarizeBy: none
+		sourceColumn: Opção
+		sortByColumn: Ordem
+
+	/// Ordem de exibição das opções de tema.
+	column Ordem
+		dataType: int64
+		isHidden
+		lineageTag: 2d156b19-b967-4425-b1b3-6e3b81e09af1
+		summarizeBy: none
+		sourceColumn: Ordem
+
+	partition Tema = m
+		mode: import
+		source =
+				let
+				    Fonte = #table(type table [Opção = text, Ordem = Int64.Type], {{"Claro", 1}, {"Escuro", 2}})
+				in
+				    Fonte
+
